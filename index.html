@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorish Jindal — AI Portfolio Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0a1628;
+    --navy2: #1a2f5e;
+    --blue: #378ADD;
+    --blue-light: #85B7EB;
+    --teal: #5DCAA5;
+    --teal-dark: #0F6E56;
+    --amber: #EF9F27;
+    --text: #1a1a2e;
+    --text-muted: #6b7280;
+    --text-light: #9ca3af;
+    --bg: #f8f9fb;
+    --bg-card: #ffffff;
+    --bg-secondary: #f1f4f9;
+    --border: rgba(0,0,0,0.08);
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 24px rgba(0,0,0,0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  
+  .page { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 55%, #0d2244 100%);
+    border-radius: var(--radius);
+    padding: 2.5rem 2.5rem 0;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-md);
+    animation: fadeSlideUp 0.6s ease both;
+  }
+  .hero::before { content:''; position:absolute; top:-80px; right:-80px; width:260px; height:260px; border-radius:50%; background:rgba(99,153,255,0.07); }
+  .hero::after  { content:''; position:absolute; bottom:-60px; left:25%; width:340px; height:340px; border-radius:50%; background:rgba(93,202,165,0.05); }
+
+  .hero-inner { display: flex; align-items: flex-end; gap: 2.5rem; position: relative; z-index: 1; }
+  
+  .hero-photo-wrap {
+    flex-shrink: 0; width: 150px; height: 170px;
+    border-radius: 12px 12px 0 0; overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.15); border-bottom: none; align-self: flex-end;
+    transition: transform 0.3s ease;
+    cursor: pointer;
+  }
+  .hero-photo-wrap:hover { transform: scale(1.03) translateY(-4px); }
+  .hero-photo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+
+  .hero-content { flex: 1; padding-bottom: 2rem; }
+  .hero-name { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: #fff; line-height: 1.15; }
+  .hero-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 6px; line-height: 1.6; font-weight: 300; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .badge { font-size: 10px; padding: 3px 11px; border-radius: 20px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; cursor: default; transition: transform 0.2s; }
+  .badge:hover { transform: scale(1.07); }
+  .badge-g { background: rgba(93,202,165,0.18); border: 1px solid rgba(93,202,165,0.4); color: #5DCAA5; }
+  .badge-a { background: rgba(239,159,39,0.15); border: 1px solid rgba(239,159,39,0.35); color: #EF9F27; }
+  .badge-b { background: rgba(55,138,221,0.18); border: 1px solid rgba(55,138,221,0.4); color: #85B7EB; }
+  .tagline { font-size: 12.5px; color: rgba(255,255,255,0.5); margin-top: 14px; line-height: 1.75; border-left: 2px solid rgba(93,202,165,0.5); padding-left: 12px; font-style: italic; max-width: 520px; }
+
+  /* SOCIAL BUTTONS */
+  .social-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .social-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 14px; border-radius: 20px; font-size: 11.5px; font-weight: 500;
+    text-decoration: none; cursor: pointer; border: none;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .social-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(255,255,255,0.12); opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .social-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+  .social-btn:hover::before { opacity: 1; }
+  .social-btn:active { transform: translateY(0); }
+  .btn-wa  { background: #25D366; color: #fff; }
+  .btn-ig  { background: linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color: #fff; }
+  .btn-li  { background: #0A66C2; color: #fff; }
+  .btn-mail{ background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+  .social-btn svg { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; }
+
+  /* STATS STRIP */
+  .stats-strip { display: grid; grid-template-columns: repeat(4,1fr); background: rgba(0,0,0,0.35); border-top: 1px solid rgba(255,255,255,0.06); margin-top: 1.8rem; }
+  .stat { padding: 1rem 0.75rem; text-align: center; border-right: 1px solid rgba(255,255,255,0.06); cursor: default; transition: background 0.2s; }
+  .stat:hover { background: rgba(255,255,255,0.04); }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; color: #fff; }
+  .stat-label { font-size: 9.5px; color: rgba(255,255,255,0.4); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+  /* SECTION */
+  .section { margin-bottom: 1.5rem; animation: fadeSlideUp 0.5s ease both; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.2s; }
+  .section:nth-child(4) { animation-delay: 0.25s; }
+  .section:nth-child(5) { animation-delay: 0.3s; }
+  .section:nth-child(6) { animation-delay: 0.35s; }
+  .section:nth-child(7) { animation-delay: 0.4s; }
+  .section:nth-child(8) { animation-delay: 0.45s; }
+  .section:nth-child(9) { animation-delay: 0.5s; }
+  .section-hd { font-size: 10px; text-transform: uppercase; letter-spacing: 1.3px; color: var(--text-muted); font-weight: 500; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 10px; }
+  .section-hd::after { content:''; flex:1; height:0.5px; background:var(--border); }
+
+  .card { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); }
+  .highlight-bar { background: var(--bg-card); border: 0.5px solid var(--border); border-left: 3px solid var(--blue); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 0.9rem 1.1rem; font-size: 12.5px; color: var(--text-muted); line-height: 1.7; box-shadow: var(--shadow); }
+  .highlight-bar strong { color: var(--text); font-weight: 500; }
+
+  .iit-bar { background: linear-gradient(90deg, #0C447C, #185FA5); border-radius: var(--radius-sm); padding: 1rem 1.25rem; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+  .iit-bar:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(12,68,124,0.35); }
+  .iit-icon { width: 42px; height: 42px; border-radius: 8px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .iit-text strong { font-size: 13px; font-weight: 500; color: #fff; display: block; }
+  .iit-text span { font-size: 11px; color: rgba(255,255,255,0.68); line-height: 1.55; display: block; margin-top: 3px; }
+
+  /* VENTURES */
+  .ventures { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .venture { border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; background: var(--bg-secondary); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+  .venture:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--blue-light); }
+  .venture.full { grid-column: 1 / -1; }
+  .venture-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .vtag { display: inline-block; font-size: 10px; padding: 2px 9px; border-radius: 12px; margin-top: 5px; font-weight: 500; }
+  .vtag-tech { background: #E6F1FB; color: #185FA5; }
+  .vtag-rd   { background: #FAEEDA; color: #854F0B; }
+  .vtag-trade{ background: #E1F5EE; color: #0F6E56; }
+  .venture-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 7px; line-height: 1.65; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+  /* PROJECTS */
+  .project { padding: 1rem; border-radius: var(--radius-sm); background: var(--bg-secondary); border: 0.5px solid var(--border); margin-bottom: 0.7rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+  .project:last-child { margin-bottom: 0; }
+  .project:hover { transform: translateX(4px); box-shadow: var(--shadow-md); border-color: var(--blue-light); }
+  .proj-header { display: flex; align-items: center; gap: 8px; }
+  .proj-name-tag { font-size: 14px; font-weight: 500; color: var(--navy2); font-family: 'Playfair Display', serif; }
+  .proj-badge { font-size: 9px; padding: 2px 7px; border-radius: 10px; background: var(--navy2); color: #fff; font-weight: 500; }
+  .proj-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.65; max-height: 0; overflow: hidden; transition: max-height 0.4s ease, margin-top 0.3s; }
+  .project.expanded .proj-desc { max-height: 200px; margin-top: 6px; }
+  .proj-summary { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.65; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .pill { font-size: 10px; padding: 2px 8px; border-radius: 12px; cursor: default; transition: transform 0.15s; }
+  .pill:hover { transform: scale(1.08); }
+  .pill-g { background: #E1F5EE; color: #0F6E56; border: 0.5px solid #9FE1CB; }
+  .pill-b { background: #E6F1FB; color: #185FA5; border: 0.5px solid #B5D4F4; }
+  .pill-a { background: #FAEEDA; color: #854F0B; border: 0.5px solid #FAC775; }
+
+  /* AWARDS */
+  .awards-list { display: grid; gap: 0.55rem; }
+  .award { display: flex; align-items: flex-start; gap: 10px; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); border: 0.5px solid var(--border); background: var(--bg-secondary); transition: transform 0.2s, border-color 0.2s; cursor: default; }
+  .award:hover { transform: translateX(3px); border-color: var(--amber); }
+  .aw-icon { width: 27px; height: 27px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .gold   { background: #FAEEDA; color: #854F0B; }
+  .silver { background: #D3D1C7; color: #444441; }
+  .aw-title { font-size: 12px; font-weight: 500; color: var(--text); }
+  .aw-org   { font-size: 10.5px; color: var(--text-muted); margin-top: 1px; }
+
+  /* ACADEMIC */
+  .acad-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.75rem; }
+  .acad-card { text-align: center; padding: 1.1rem 0.75rem; background: var(--bg-card); border: 0.5px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow); cursor: default; transition: transform 0.2s, box-shadow 0.2s; }
+  .acad-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .acad-num { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 600; color: var(--blue); }
+  .acad-label { font-size: 10.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.5; }
+
+  /* SKILLS */
+  .skills-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.6rem; }
+  .skill-item { background: var(--bg-secondary); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; cursor: default; transition: transform 0.2s; }
+  .skill-item:hover { transform: translateY(-2px); }
+  .skill-bar-wrap { height: 4px; background: var(--border); border-radius: 2px; margin: 6px 0 4px; overflow: hidden; }
+  .skill-bar { height: 100%; border-radius: 2px; width: 0; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+  .skill-name { font-size: 10.5px; font-weight: 500; color: var(--text); }
+  .skill-level { font-size: 9.5px; color: var(--text-muted); }
+
+  /* FUTURE */
+  .future-box { background: linear-gradient(135deg, var(--navy), var(--navy2)); border-radius: var(--radius-sm); padding: 1.35rem 1.5rem; }
+  .future-title { font-family: 'Playfair Display', serif; font-size: 16px; color: #fff; margin-bottom: 1rem; }
+  .future-item { display: flex; gap: 10px; font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 10px; line-height: 1.65; align-items: flex-start; cursor: default; transition: color 0.2s; }
+  .future-item:hover { color: rgba(255,255,255,0.95); }
+  .fdot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); flex-shrink: 0; margin-top: 5px; }
+
+  /* FOOTER */
+  .footer { text-align: center; font-size: 11px; color: var(--text-light); margin-top: 2.5rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border); }
+  .footer strong { color: var(--text-muted); font-weight: 500; }
+
+  /* CHATBOT */
+  .chat-fab {
+    position: fixed; bottom: 28px; right: 28px; z-index: 1000;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(135deg, #378ADD, #0a1628);
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(55,138,221,0.45);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .chat-fab:hover { transform: scale(1.1); box-shadow: 0 8px 30px rgba(55,138,221,0.55); }
+  .chat-fab svg { width: 26px; height: 26px; fill: #fff; }
+  .chat-fab .notif { position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; background: var(--teal); border-radius: 50%; border: 2px solid var(--bg); animation: pulse 2s infinite; }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.7; }
+  }
+
+  .chat-window {
+    position: fixed; bottom: 100px; right: 28px; z-index: 999;
+    width: 360px; max-height: 520px;
+    background: var(--bg-card); border-radius: 16px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    display: flex; flex-direction: column;
+    border: 0.5px solid var(--border);
+    transform: scale(0.85) translateY(20px);
+    opacity: 0; pointer-events: none;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s;
+    transform-origin: bottom right;
+  }
+  .chat-window.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+
+  .chat-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy2));
+    border-radius: 16px 16px 0 0; padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .chat-avatar { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .chat-header-info strong { font-size: 13px; color: #fff; display: block; font-weight: 500; }
+  .chat-header-info span { font-size: 10.5px; color: rgba(255,255,255,0.55); }
+  .chat-close { margin-left: auto; background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.6); font-size: 18px; line-height: 1; padding: 4px; transition: color 0.2s; }
+  .chat-close:hover { color: #fff; }
+
+  .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.6; animation: msgPop 0.25s ease both; }
+  @keyframes msgPop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .msg-bot { background: var(--bg-secondary); color: var(--text); border-bottom-left-radius: 3px; align-self: flex-start; }
+  .msg-user { background: linear-gradient(135deg, var(--navy2), var(--blue)); color: #fff; border-bottom-right-radius: 3px; align-self: flex-end; }
+  .typing { display: flex; gap: 4px; padding: 10px 14px; align-items: center; }
+  .typing span { width: 7px; height: 7px; background: var(--text-muted); border-radius: 50%; animation: bounce 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+  .chat-quick { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 14px 8px; }
+  .quick-btn { font-size: 10.5px; padding: 4px 10px; border-radius: 14px; background: var(--bg-secondary); border: 0.5px solid var(--border); cursor: pointer; color: var(--text-muted); transition: background 0.2s, color 0.2s; }
+  .quick-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  .chat-input-row { padding: 10px 12px 12px; display: flex; gap: 8px; border-top: 0.5px solid var(--border); }
+  .chat-input { flex: 1; border: 0.5px solid var(--border); border-radius: 20px; padding: 8px 14px; font-size: 12.5px; font-family: inherit; background: var(--bg-secondary); color: var(--text); outline: none; transition: border-color 0.2s; }
+  .chat-input:focus { border-color: var(--blue); }
+  .chat-send { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--navy2)); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s, box-shadow 0.2s; }
+  .chat-send:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(55,138,221,0.4); }
+  .chat-send svg { width: 15px; height: 15px; fill: #fff; }
+
+  /* ANIMATIONS */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(10,22,40,0.7); z-index: 2000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; backdrop-filter: blur(4px); }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--bg-card); border-radius: 16px; padding: 2rem; max-width: 440px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.25); transform: scale(0.9); transition: transform 0.3s; }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--navy2); margin-bottom: 8px; }
+  .modal-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; }
+  .modal-tag { display: inline-block; font-size: 10px; padding: 2px 10px; border-radius: 12px; background: #E6F1FB; color: #185FA5; margin: 10px 0 10px; font-weight: 500; }
+  .modal-close { margin-top: 16px; padding: 8px 20px; background: var(--navy2); color: #fff; border: none; border-radius: 20px; cursor: pointer; font-size: 12px; font-family: inherit; transition: opacity 0.2s; }
+  .modal-close:hover { opacity: 0.85; }
+  .modal-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+
+  /* BACK TO TOP */
+  .back-top { position: fixed; bottom: 28px; left: 28px; z-index: 999; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card); border: 0.5px solid var(--border); box-shadow: var(--shadow-md); cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.2s; }
+  .back-top.visible { opacity: 1; pointer-events: all; }
+  .back-top:hover { transform: translateY(-3px); }
+  .back-top svg { width: 16px; height: 16px; stroke: var(--text-muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media(max-width: 640px) {
+    .hero-inner { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .hero-photo-wrap { width: 110px; height: 130px; }
+    .ventures { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .stats-strip { grid-template-columns: repeat(2,1fr); }
+    .acad-row { grid-template-columns: 1fr 1fr; }
+    .skills-grid { grid-template-columns: repeat(2,1fr); }
+    .chat-window { width: calc(100vw - 32px); right: 16px; }
+    .social-row { gap: 6px; }
+    .social-btn { padding: 6px 11px; font-size: 10.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-photo-wrap" onclick="openModal('about')">
+        <img src="data:image/jpeg;base64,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" alt="Sorish Jindal">
+      </div>
+      <div class="hero-content">
+        <div class="hero-name">Sorish Jindal</div>
+        <div class="hero-sub">Founder & CEO · CnS Synergy Global &nbsp;·&nbsp; Class 12 PCM &nbsp;·&nbsp; Ludhiana, India</div>
+        <div class="badge-row">
+          <span class="badge badge-g" onclick="openModal('iit')">✓ IIT Delhi Certified 2024</span>
+          <span class="badge badge-a" onclick="openModal('awards')">★ 20+ Competition Awards</span>
+          <span class="badge badge-b" onclick="openModal('cns')">🚀 Pre-Launch · PAN Pending</span>
+        </div>
+        <div class="tagline">"Still in 12th grade — already a CEO, IIT-certified innovator, and 20-time award winner. CnS isn't a side hustle. It's my life."</div>
+        <!-- SOCIAL BUTTONS -->
+        <div class="social-row">
+          <a class="social-btn btn-wa" href="https://wa.me/91XXXXXXXXXX" target="_blank">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+          </a>
+          <a class="social-btn btn-ig" href="https://instagram.com/" target="_blank">
+            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            Instagram
+          </a>
+          <a class="social-btn btn-li" href="https://linkedin.com/in/" target="_blank">
+            <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </a>
+          <a class="social-btn btn-mail" href="mailto:sorish@cnssynergy.com">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            Email
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="stats-strip">
+      <div class="stat" onclick="openModal('awards')"><div class="stat-num" data-count="20">0</div><div class="stat-label">Awards Won</div></div>
+      <div class="stat" onclick="openModal('cns')"><div class="stat-num" data-count="3">0</div><div class="stat-label">Ventures</div></div>
+      <div class="stat"><div class="stat-num" id="grade-stat">0%</div><div class="stat-label">Grade 12</div></div>
+      <div class="stat"><div class="stat-num" id="scholar-stat">0%</div><div class="stat-label">Scholarship</div></div>
+    </div>
+  </div>
+
+  <!-- CONTEXT -->
+  <div class="section">
+    <div class="highlight-bar">
+      Currently a <strong>Class 12 PCM student</strong> running a group of companies, managing R&D across two verticals, and co-founding CnS Synergy Global with his best friend and cousin — all while competing and winning at national and international levels.
+    </div>
+  </div>
+
+  <!-- IIT -->
+  <div class="section">
+    <div class="section-hd">IIT Delhi Recognition</div>
+    <div class="iit-bar" onclick="openModal('iit')">
+      <div class="iit-icon">IIT</div>
+      <div class="iit-text">
+        <strong>Certified by IIT Delhi · Robotics & AI · 2024</strong>
+        <span>Project OptaliX — AI-powered assistive glasses for the visually impaired. Real-time object detection, distance measurement, text reading, currency identification & voice-guided navigation.</span>
+      </div>
+      <svg style="margin-left:auto;width:16px;height:16px;fill:rgba(255,255,255,0.4);flex-shrink:0" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+    </div>
+  </div>
+
+  <!-- VENTURES -->
+  <div class="section">
+    <div class="section-hd">Ventures · CnS Synergy Global</div>
+    <div class="ventures">
+      <div class="venture" onclick="openModal('cns247')">
+        <div class="venture-name">CnS 24*7</div>
+        <span class="vtag vtag-tech">Technology</span>
+        <div class="venture-desc">AI agents, websites & digital solutions for businesses. Core tech arm of CnS Synergy Global.</div>
+      </div>
+      <div class="venture" onclick="openModal('tobacco')">
+        <div class="venture-name">CnS Tobacco Research</div>
+        <span class="vtag vtag-rd">R&D · Health-Tech</span>
+        <div class="venture-desc">Developing a cigarette 67% less harmful than market alternatives with equivalent nicotine delivery — proprietary ongoing research.</div>
+      </div>
+      <div class="venture full" onclick="openModal('exim')">
+        <div class="venture-name">CnS EXIM &nbsp;<span style="font-size:10px;font-weight:400;color:#9ca3af">(Launching Soon — PAN Pending)</span></div>
+        <span class="vtag vtag-trade">AI · Global Trade</span>
+        <div class="venture-desc">AI-powered import-export platform — the flagship long-term mission of CnS. Co-founder recently secured investor backing at Masters Union college fest.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS + AWARDS -->
+  <div class="section two-col">
+    <div>
+      <div class="section-hd">Signature Innovations</div>
+
+      <div class="project" onclick="toggleProject(this)">
+        <div class="proj-header">
+          <span class="proj-name-tag">OptaliX</span>
+          <span class="proj-badge">AI · Assistive Tech</span>
+        </div>
+        <div class="proj-summary">Camera + mic powered AI glasses for the blind — IIT Delhi Certified ✓</div>
+        <div class="proj-desc">Detects objects & measures distances, reads printed text, identifies currency notes — guides users through voice. Winner at SIF 5 & FDDI. Built for over 15 million visually impaired Indians.</div>
+        <div class="pill-row">
+          <span class="pill pill-g">Computer Vision</span>
+          <span class="pill pill-g">Edge AI</span>
+          <span class="pill pill-g">OCR</span>
+          <span class="pill pill-g">IoT</span>
+        </div>
+      </div>
+
+      <div class="project" onclick="toggleProject(this)">
+        <div class="proj-header">
+          <span class="proj-name-tag">TriNetra</span>
+          <span class="proj-badge">AI · Women's Safety</span>
+        </div>
+        <div class="proj-summary">AI safety pendant — awarded by Governor of Punjab ★</div>
+        <div class="proj-desc">Panic button, heart rate sensor, camera & mic. Detects distress words, auto-alerts women's helpline, nearest police & family. Aadhaar-linked for abuse prevention. Culprit identified via face + Aadhaar scan.</div>
+        <div class="pill-row">
+          <span class="pill pill-b">Voice AI</span>
+          <span class="pill pill-b">Image Detection</span>
+          <span class="pill pill-b">Aadhaar API</span>
+          <span class="pill pill-b">IoT</span>
+        </div>
+      </div>
+
+      <div class="project" onclick="toggleProject(this)">
+        <div class="proj-header">
+          <span class="proj-name-tag">Phone-Based LiFi</span>
+          <span class="proj-badge">Optical Comms</span>
+        </div>
+        <div class="proj-summary">Runner-up at Youth Ideathon 2024, IIT Delhi</div>
+        <div class="proj-desc">High-speed light-based data transmission mechanism using standard smartphones. Proposes an alternative to WiFi for secure, interference-free communication using visible light spectrum.</div>
+        <div class="pill-row">
+          <span class="pill pill-a">LiFi</span>
+          <span class="pill pill-a">Optical Data</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-hd">Competition Record</div>
+      <div class="awards-list">
+        <div class="award"><div class="aw-icon gold">1st</div><div><div class="aw-title">SIF 5 — Winner</div><div class="aw-org">Sat Paul Mittal School · OptaliX</div></div></div>
+        <div class="award"><div class="aw-icon gold">1st</div><div><div class="aw-title">FDDI Design & Dev — Winner</div><div class="aw-org">CBSE · FDDI Noida · OptaliX</div></div></div>
+        <div class="award"><div class="aw-icon gold">1st</div><div><div class="aw-title">Metaverse 3.0 — Winner</div><div class="aw-org">DCM YES School · TriNetra · Governor of Punjab</div></div></div>
+        <div class="award"><div class="aw-icon gold">1st</div><div><div class="aw-title">Techmanthan Robo War — Winner</div><div class="aw-org">BCM Arya International Techfest</div></div></div>
+        <div class="award"><div class="aw-icon silver">2nd</div><div><div class="aw-title">Youth Ideathon 2024 — Runner Up</div><div class="aw-org">IIT Delhi · Phone-based LiFi</div></div></div>
+        <div class="award"><div class="aw-icon gold">7</div><div><div class="aw-title">7 First-Place Awards · 2025</div><div class="aw-org">Various national competitions</div></div></div>
+        <div class="award"><div class="aw-icon gold">13</div><div><div class="aw-title">13 Awards · 2024</div><div class="aw-org">National & international events</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="section">
+    <div class="section-hd">Core Skills</div>
+    <div class="skills-grid">
+      <div class="skill-item"><div class="skill-name">Artificial Intelligence</div><div class="skill-bar-wrap"><div class="skill-bar" style="--w:88%;background:#378ADD;"></div></div><div class="skill-level">Advanced</div></div>
+      <div class="skill-item"><div class="skill-name">Robotics</div><div class="skill-bar-wrap"><div class="skill-bar" style="--w:82%;background:#5DCAA5;"></div></div><div class="skill-level">Advanced</div></div>
+      <div class="skill-item"><div class="skill-name">Web & App Dev</div><div class="skill-bar-wrap"><div class="skill-bar" style="--w:75%;background:#378ADD;"></div></div><div class="skill-level">Proficient</div></div>
+      <div class="skill-item"><div class="skill-name">Entrepreneurship</div><div class="skill-bar-wrap"><div class="skill-bar" style="--w:90%;background:#EF9F27;"></div></div><div class="skill-level">Expert</div></div>
+      <div class="skill-item"><div class="skill-name">IoT Systems</div><div class="skill-bar-wrap"><div class="skill-bar" style="--w:78%;background:#5DCAA5;"></div></div><div class="skill-level">Proficient</div></div>
+      <div class="skill-item"><div class="skill-name">Computer Vision</div><div class="skill-bar-wrap"><div class="skill-bar" style="--w:80%;background:#378ADD;"></div></div><div class="skill-level">Advanced</div></div>
+      <div class="skill-item"><div class="skill-name">Public Speaking</div><div class="skill-bar-wrap"><div class="skill-bar" style="--w:85%;background:#EF9F27;"></div></div><div class="skill-level">Advanced</div></div>
+      <div class="skill-item"><div class="skill-name">Product Design</div><div class="skill-bar-wrap"><div class="skill-bar" style="--w:72%;background:#5DCAA5;"></div></div><div class="skill-level">Proficient</div></div>
+    </div>
+  </div>
+
+  <!-- ACADEMIC -->
+  <div class="section">
+    <div class="section-hd">Academic Achievements</div>
+    <div class="acad-row">
+      <div class="acad-card"><div class="acad-num">96.4%</div><div class="acad-label">Grade 12 · PCM<br>Board Results</div></div>
+      <div class="acad-card"><div class="acad-num">90%</div><div class="acad-label">Scholarship Awarded<br>FDDI Design College</div></div>
+      <div class="acad-card"><div class="acad-num" style="font-size:20px;padding-top:4px;">PCM</div><div class="acad-label">Physics · Chemistry<br>Mathematics · Class 12</div></div>
+    </div>
+  </div>
+
+  <!-- FUTURE -->
+  <div class="section">
+    <div class="section-hd">Vision & Future Goals</div>
+    <div class="future-box">
+      <div class="future-title">Where CnS is headed</div>
+      <div class="future-item"><div class="fdot"></div><span>Officially launch CnS Synergy Global once PAN registration is complete — co-founded with best friend & cousin as COO</span></div>
+      <div class="future-item"><div class="fdot"></div><span>Scale CnS EXIM into a full AI-powered global trade platform, building on confirmed investor interest secured at Masters Union</span></div>
+      <div class="future-item"><div class="fdot"></div><span>Complete R&D on the 67% reduced-harm cigarette and move toward regulatory approvals under CnS Tobacco Research</span></div>
+      <div class="future-item"><div class="fdot"></div><span>Continue building impactful AI solutions — OptaliX, TriNetra, and beyond — that create measurable social change at scale</span></div>
+      <div class="future-item"><div class="fdot"></div><span>Expand CnS 24*7's AI agent & web development services to enterprise-level clients nationally</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <strong>Sorish Jindal</strong> · Class 12 PCM · Founder & CEO, CnS Synergy Global · Ludhiana, India<br>
+    <span style="margin-top:4px;display:block;">Interactive AI Portfolio Dashboard · Built with Claude</span>
+  </div>
+</div>
+
+<!-- BACK TO TOP -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<!-- CHAT FAB -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()">
+  <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+  <div class="notif" id="chatNotif"></div>
+</button>
+
+<!-- CHAT WINDOW -->
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-avatar">SJ</div>
+    <div class="chat-header-info">
+      <strong>Ask About Sorish</strong>
+      <span>AI Assistant · Powered by Claude</span>
+    </div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg msg-bot">Hey! 👋 I'm Sorish's AI assistant. Ask me anything about his projects, awards, companies, or journey.</div>
+  </div>
+  <div class="chat-quick" id="quickBtns">
+    <button class="quick-btn" onclick="sendQuick('Tell me about OptaliX')">OptaliX</button>
+    <button class="quick-btn" onclick="sendQuick('What is CnS Synergy Global?')">CnS Global</button>
+    <button class="quick-btn" onclick="sendQuick('How many awards has Sorish won?')">Awards</button>
+    <button class="quick-btn" onclick="sendQuick('What is TriNetra?')">TriNetra</button>
+    <button class="quick-btn" onclick="sendQuick('What are his future plans?')">Future Goals</button>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" placeholder="Ask anything about Sorish..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="chat-send" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-tag" id="modalTag"></div>
+    <div class="modal-sub" id="modalBody"></div>
+    <div class="modal-pills" id="modalPills"></div>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+// ─── COUNTER ANIMATION ──────────────────────────────────────────────
+function animateCounter(el, target, suffix='') {
+  let start = 0, duration = 1200;
+  let step = target / (duration / 16);
+  let timer = setInterval(() => {
+    start = Math.min(start + step, target);
+    el.textContent = Math.floor(start) + suffix;
+    if (start >= target) clearInterval(timer);
+  }, 16);
+}
+
+// ─── SKILL BARS ─────────────────────────────────────────────────────
+function animateSkills() {
+  document.querySelectorAll('.skill-bar').forEach(bar => {
+    bar.style.width = bar.style.getPropertyValue('--w') || '0%';
+    let w = getComputedStyle(bar).getPropertyValue('--w');
+    if (!w || w.trim() === '') {
+      let style = bar.getAttribute('style');
+      let match = style && style.match(/--w:\s*([\d.]+%)/);
+      if (match) bar.style.width = match[1];
+    }
+  });
+}
+
+// ─── INTERSECTION OBSERVER ──────────────────────────────────────────
+let statsAnimated = false;
+let skillsAnimated = false;
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    if (entry.target.classList.contains('stats-strip') && !statsAnimated) {
+      statsAnimated = true;
+      const [awards, ventures, grade, scholar] = entry.target.querySelectorAll('.stat-num');
+      animateCounter(awards, 20, '+');
+      animateCounter(ventures, 3);
+      setTimeout(() => { grade.textContent = '96.4%'; }, 800);
+      setTimeout(() => { scholar.textContent = '90%'; }, 1000);
+    }
+    if (entry.target.classList.contains('skills-grid') && !skillsAnimated) {
+      skillsAnimated = true;
+      setTimeout(animateSkills, 200);
+    }
+  });
+}, { threshold: 0.3 });
+
+window.addEventListener('DOMContentLoaded', () => {
+  observer.observe(document.querySelector('.stats-strip'));
+  observer.observe(document.querySelector('.skills-grid'));
+});
+
+// ─── BACK TO TOP ────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('backTop').classList.toggle('visible', window.scrollY > 300);
+});
+
+// ─── PROJECT EXPAND ─────────────────────────────────────────────────
+function toggleProject(el) {
+  el.classList.toggle('expanded');
+}
+
+// ─── CHAT ────────────────────────────────────────────────────────────
+let chatOpen = false;
+const SYSTEM_PROMPT = `You are an AI assistant for Sorish Jindal's portfolio. Answer questions about him warmly and concisely (2-4 sentences). Here's everything about him:
+
+ABOUT: Sorish Jindal is a Class 12 PCM student from Ludhiana, India. He is the Founder & CEO of CnS Synergy Global, a company he co-founded with his best friend and cousin (who serves as COO). He scored 96.4% in Grade 12 boards and has won 20+ competition awards.
+
+VENTURES: 
+1. CnS 24*7 - AI agents, websites & digital solutions for businesses
+2. CnS Tobacco Research - Developing a cigarette 67% less harmful than market alternatives with equivalent nicotine delivery
+3. CnS EXIM - AI-powered import-export platform (flagship, launching soon, PAN registration pending, co-founder secured investor backing at Masters Union)
+
+PROJECTS:
+- OptaliX: AI-powered assistive glasses for the visually impaired. Camera + mic. Detects objects & distances, reads text, identifies currency notes, voice-guided navigation. IIT Delhi Certified 2024. Won SIF 5 and FDDI.
+- TriNetra: AI safety pendant for women. Panic button, heart rate sensor, camera & mic. Detects distress words, auto-alerts women's helpline, police & family. Aadhaar-linked. Won Metaverse 3.0, awarded by Governor of Punjab.
+- Phone-Based LiFi: High-speed light-based data transmission via smartphones. Runner-up at Youth Ideathon 2024, IIT Delhi.
+
+AWARDS: 20+ total. 7 first-place awards in 2025, 13 awards in 2024. Key wins: SIF 5 Winner, FDDI Winner (OptaliX), Metaverse 3.0 Winner (TriNetra, Governor of Punjab), Techmanthan Robo War Winner, Youth Ideathon 2024 Runner-Up (IIT Delhi).
+
+SKILLS: AI/ML (Advanced), Robotics (Advanced), Web Dev, Entrepreneurship (Expert), IoT, Computer Vision, Public Speaking.
+
+ACADEMICS: 96.4% in Class 12 PCM. 90% scholarship from FDDI Design College.
+
+CONTACT: Based in Ludhiana, Punjab, India. Company: CnS Synergy Global.
+
+Keep answers friendly, factual, and punchy. If asked something not in this data, say you don't have that info but suggest contacting Sorish directly.`;
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatWindow').classList.toggle('open', chatOpen);
+  document.getElementById('chatNotif').style.display = chatOpen ? 'none' : 'block';
+  if (chatOpen) document.getElementById('chatInput').focus();
+}
+
+function addMsg(text, role) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg msg-${role}`;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.id = 'typing';
+  div.className = 'msg msg-bot typing';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+let history = [];
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  document.getElementById('quickBtns').style.display = 'none';
+  addMsg(text, 'user');
+  history.push({ role: 'user', content: text });
+  showTyping();
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        system: SYSTEM_PROMPT,
+        messages: history
+      })
+    });
+    const data = await resp.json();
+    removeTyping();
+    const reply = data.content?.[0]?.text || "I couldn't fetch a response. Try again!";
+    addMsg(reply, 'bot');
+    history.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    removeTyping();
+    addMsg("Oops, something went wrong. Please try again!", 'bot');
+  }
+}
+
+function sendQuick(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+// ─── MODALS ─────────────────────────────────────────────────────────
+const modals = {
+  about: {
+    title: 'Sorish Jindal',
+    tag: 'Founder & CEO · Class 12 Student',
+    body: 'A Class 12 PCM student from Ludhiana who has already built 3 ventures, won 20+ national/international awards, and received IIT Delhi certification — all before graduating high school. Co-founded CnS Synergy Global with his best friend & cousin.',
+    pills: []
+  },
+  iit: {
+    title: 'IIT Delhi Certification — 2024',
+    tag: 'Robotics & AI · OptaliX Project',
+    body: 'Project OptaliX was certified by IIT Delhi after being showcased at Youth Ideathon 2024. The project uses a camera and microphone to help visually impaired individuals navigate the world — detecting objects, measuring distances, reading text, identifying currency, and providing voice-guided navigation.',
+    pills: ['Computer Vision','Edge AI','OCR','Real-time Detection','IoT','Voice Output']
+  },
+  awards: {
+    title: '20+ Competition Awards',
+    tag: '7 wins in 2025 · 13 wins in 2024',
+    body: 'Sorish has won competitions at school, national, and international levels. Highlights include being awarded personally by the Governor of Punjab, winning at CBSE\'s FDDI competition in Noida, and Runner-Up at IIT Delhi\'s Youth Ideathon 2024.',
+    pills: ['SIF 5 Winner','FDDI Winner','Metaverse 3.0 Winner','Techmanthan Winner','IIT Delhi Runner-Up']
+  },
+  cns: {
+    title: 'CnS Synergy Global',
+    tag: 'Pre-Launch · PAN Registration Pending',
+    body: 'A multi-vertical company co-founded by Sorish Jindal (CEO) and his best friend/cousin (COO). The group operates CnS 24*7 (tech services), CnS Tobacco Research (health-tech R&D), and the flagship CnS EXIM (AI-powered global trade). Investor interest already confirmed.',
+    pills: ['AI','Global Trade','Health-Tech','Digital Services','EXIM']
+  },
+  cns247: {
+    title: 'CnS 24*7',
+    tag: 'Technology Arm',
+    body: 'The core technology arm of CnS Synergy Global. Builds AI agents, websites, and digital solutions for businesses. Currently operational and serving clients.',
+    pills: ['AI Agents','Web Dev','Digital Solutions','Enterprise']
+  },
+  tobacco: {
+    title: 'CnS Tobacco Research',
+    tag: 'R&D · Health-Tech',
+    body: 'An ambitious R&D venture developing a cigarette that is 67% less harmful than current market alternatives while maintaining equivalent nicotine delivery. Proprietary ongoing research with significant regulatory potential.',
+    pills: ['Health-Tech','Harm Reduction','R&D','Nicotine Research']
+  },
+  exim: {
+    title: 'CnS EXIM',
+    tag: 'AI · Global Trade · Flagship Venture',
+    body: 'The flagship long-term mission of CnS Synergy Global. An AI-powered import-export platform designed to simplify global trade for Indian businesses. Co-founder secured investor backing at Masters Union college fest. Launching once PAN registration completes.',
+    pills: ['AI Platform','Import-Export','Global Trade','Investor Backed','Masters Union']
+  }
+};
+
+function openModal(key) {
+  const m = modals[key];
+  if (!m) return;
+  document.getElementById('modalTitle').textContent = m.title;
+  document.getElementById('modalTag').textContent = m.tag;
+  document.getElementById('modalBody').textContent = m.body;
+  const pillsEl = document.getElementById('modalPills');
+  pillsEl.innerHTML = m.pills.map(p => `<span class="pill pill-b">${p}</span>`).join('');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
